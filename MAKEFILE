@@ -46,8 +46,8 @@ rendtest.tos: rendtest.o $(RENDER_OBJS) $(RASTER_OBJS)
 tst_rend.tos: tst_rend.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) effects.o psg.o
 	cc68x -g tst_rend.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) effects.o psg.o -o tst_rend.tos
 
-tilez.tos: tilez.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) input.o effects.o psg.o music.o splash.o splashbg.o
-	cc68x -g tilez.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) effects.o psg.o input.o music.o splash.o splashbg.o -o tilez.tos
+tilez.tos: tilez.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) input.o effects.o psg.o music.o splash.o splashbg.o	ikbd.o
+	cc68x -g tilez.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) effects.o psg.o input.o music.o splash.o splashbg.o ikbd.o -o tilez.tos
 
 tst_mus.tos: tst_mus.o music.o psg.o 
 	cc68x -g tst_mus.o music.o psg.o -o tst_mus.tos
@@ -90,6 +90,10 @@ font.o: font.c $(FONT_H)
 rast_asm.o: rast_asm.s
 	gen -D -L2 rast_asm.s
 
+# ------------ ikbd -------------
+ikbd.o: ikbd.s
+	gen -D -L2 ikbd.s
+
 # ---------- renderer ----------
 
 renderer.o: renderer.c $(BITMAPS_H) $(RENDERER_H) $(RASTER_H)
@@ -119,7 +123,7 @@ effects.o: effects.c $(PSG_H) $(EFFECTS_H)
 	cc68x -g -c effects.c
 
 #----------- title screen --------------
-splash.o: splash.c $(SPLASH_H) $(RASTER_H) $(INPUT_H) $(SPLASHBG_H)
+splash.o: splash.c $(SPLASH_H) $(RASTER_H) $(INPUT_H) $(SPLASHBG_H) $(BITMAPS_H)
 	cc68x -g -c splash.c
 
 splashbg.o: splashbg.c $(SPLASHBG_H)
