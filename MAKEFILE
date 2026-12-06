@@ -29,7 +29,7 @@ SPLASHBG_H	= splashbg.h types.h
 
 # object groups
 MODEL_OBJS  = model.o player.o tile.o levels.o asynch.o synch.o cond.o
-RASTER_OBJS = rast_asm.o font.o
+RASTER_OBJS = raster.o rast_asm.o font.o
 RENDER_OBJS = renderer.o bitmaps.o
 
 # ---------- programs ----------
@@ -83,6 +83,9 @@ cond.o: cond.c cond.h $(MODEL_H) $(EFFECTS_H)
 	cc68x -g -c cond.c
 
 # ---------- raster ----------
+
+raster.o: raster.c $(RASTER_H)
+	cc68x -g -c raster.c
 
 font.o: font.c $(FONT_H)
 	cc68x -g -c font.c

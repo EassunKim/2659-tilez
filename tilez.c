@@ -20,6 +20,7 @@
 #include "psg.h"
 #include "splash.h"
 #include "splashbg.h"
+#include "raster.h"
 
 /*Screen buffer size amd memory alignment*/
 #define SCREEN_SIZE 32000
@@ -56,7 +57,7 @@ static void init_buffers(ScreenBuffers *buffers, const Model *model){
     UINT32 address;
 
     /*Save original screen buffer*/
-    buffers->original = (UINT8 *)Physbase();
+    buffers->original = (UINT8 *)get_video_base();
 
     /*Align back buffer to a 256 byte boundary*/
     address = (UINT32)screen_memory;
@@ -89,10 +90,9 @@ static void init_buffers(ScreenBuffers *buffers, const Model *model){
 */
 static UINT32 get_time(void) {
     long* timer_add = (long *)0x462;
-    long old_sp = Super(0);
+    
     long time_val = *(long *)timer_add;
 
-    Super(old_sp);
     return time_val;
 }
 
@@ -114,8 +114,7 @@ static void flip_buffers(ScreenBuffers *buffers){
 
     time_before = get_time();
 
-    /*Schedule the screen flip*/
-    Setscreen(-1L, (long)buffers->back, -1); 
+    set_video_base((UINT16 *)buffers->back); 
 
     /* wait for vertical blank*/
     while (get_time() == time_before){
@@ -143,8 +142,7 @@ static void restore_screen(ScreenBuffers *buffers){
 
     UINT32 time_before = get_time();
 
-    /*Schedule the restoration of the original screen*/
-    Setscreen(-1L, (long)buffers->original, -1); 
+    set_video_base((UINT16 *)buffers->original); 
 
     while (get_time() == time_before){
     }
@@ -232,9 +230,12 @@ static int play(void) {
 * OUTPUT: returns 0 after the loop, upon game completion or splash screen quit
 */
 int main(void) {
-    UINT8 select = splash_screen((UINT8 *)Physbase());
+    UINT8 select;
+    long old_ssp = Super(0);
+    select  = splash_screen((UINT8 *)get_video_base());
     if (select == SPLASH_PLAY) {
         play();
     } 
+    Super(old_ssp);
     return 0;
 }
