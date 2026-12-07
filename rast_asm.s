@@ -13,7 +13,15 @@ BM_ROW_BYTES    equ     80
     xdef    _plot_32bit_bitmap
     xdef    _plot_character
     xdef    _plot_string
+    xdef    _set_video_base_asm
     xref    _font
+
+_set_video_base_asm:
+        move.l  4(sp),d0
+        lsr.l   #8,d0
+        move.l  #$FF8201,a0
+        movep.w d0,0(a0)
+        rts
 
 ;----- Function: bitmap_visible - PRIVATE HELPER-----
 ;
@@ -1425,3 +1433,4 @@ pt_done:
         movem.l (sp)+,d0-d7/a0
         unlk    a6
         rts
+

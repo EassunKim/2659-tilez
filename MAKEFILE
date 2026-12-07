@@ -29,7 +29,7 @@ SPLASHBG_H	= splashbg.h types.h
 
 # object groups
 MODEL_OBJS  = model.o player.o tile.o levels.o asynch.o synch.o cond.o
-RASTER_OBJS = rast_asm.o font.o
+RASTER_OBJS = raster.o rast_asm.o font.o
 RENDER_OBJS = renderer.o bitmaps.o
 
 # ---------- programs ----------
@@ -46,8 +46,8 @@ rendtest.tos: rendtest.o $(RENDER_OBJS) $(RASTER_OBJS)
 tst_rend.tos: tst_rend.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) effects.o psg.o
 	cc68x -g tst_rend.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) effects.o psg.o -o tst_rend.tos
 
-tilez.tos: tilez.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) input.o effects.o psg.o music.o splash.o splashbg.o
-	cc68x -g tilez.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) effects.o psg.o input.o music.o splash.o splashbg.o -o tilez.tos
+tilez.tos: tilez.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) input.o effects.o psg.o music.o splash.o splashbg.o	ikbd.o
+	cc68x -g tilez.o $(MODEL_OBJS) $(RENDER_OBJS) $(RASTER_OBJS) effects.o psg.o input.o music.o splash.o splashbg.o ikbd.o -o tilez.tos
 
 tst_mus.tos: tst_mus.o music.o psg.o 
 	cc68x -g tst_mus.o music.o psg.o -o tst_mus.tos
@@ -84,11 +84,18 @@ cond.o: cond.c cond.h $(MODEL_H) $(EFFECTS_H)
 
 # ---------- raster ----------
 
+raster.o: raster.c $(RASTER_H)
+	cc68x -g -c raster.c
+
 font.o: font.c $(FONT_H)
 	cc68x -g -c font.c
 
 rast_asm.o: rast_asm.s
 	gen -D -L2 rast_asm.s
+
+# ------------ ikbd -------------
+ikbd.o: ikbd.s
+	gen -D -L2 ikbd.s
 
 # ---------- renderer ----------
 
@@ -119,7 +126,7 @@ effects.o: effects.c $(PSG_H) $(EFFECTS_H)
 	cc68x -g -c effects.c
 
 #----------- title screen --------------
-splash.o: splash.c $(SPLASH_H) $(RASTER_H) $(INPUT_H) $(SPLASHBG_H)
+splash.o: splash.c $(SPLASH_H) $(RASTER_H) $(INPUT_H) $(SPLASHBG_H) $(BITMAPS_H)
 	cc68x -g -c splash.c
 
 splashbg.o: splashbg.c $(SPLASHBG_H)

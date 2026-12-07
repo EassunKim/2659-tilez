@@ -177,7 +177,7 @@ int main(void)
 
 {
     Model model;
-    UINT8 *base = (UINT8 *)Physbase();
+    UINT8 *base = (UINT8 *)get_video_base();
 
     printf("\033f");
 

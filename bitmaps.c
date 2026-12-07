@@ -1,5 +1,13 @@
 #include "bitmaps.h"
 
+/*bitmap for our cursor. uses the north player model with no arrow*/
+const UINT16 cursor[CHAR_HEIGHT] = { 
+    0x0000, 0x0000, 0x0000, 0x03C0,
+    0x0420, 0x0420, 0x0FF0, 0x1248,
+    0x1008, 0x1188, 0x1008, 0x1008,
+    0x0FF0, 0x0000, 0x0000, 0x0000
+};
+
 /* these are the bitmaps for each tile, indexed according to the tile type in tiles.h, previews for our 
 bitmaps can be seen in the screenshot in our checkpoint 1 live doc */
 const UINT32 tile_bitmaps[5][TILE_HEIGHT] = {

@@ -11,7 +11,6 @@ Input: Register(UINT8) - The register that is being read from
 Output: Boolean indicating if a value was successfully read or not
 */
 BOOL read_psg(UINT8 reg, UINT8 *value){
-       long old_ssp;
        volatile UINT8 *PSG_reg_select = (volatile UINT8 *) 0xFF8800;
 
        /*Check invalid register or null pointer*/
@@ -19,15 +18,14 @@ BOOL read_psg(UINT8 reg, UINT8 *value){
               return FALSE;
        }
 
-       /* Enter supervisor mode, select the register 
-       and read contents into value then exit suprvisor mode */
-       old_ssp = Super(0);
+       /* select the register and read contents into value */
+      
 
        *PSG_reg_select = reg;
 
        *value = *PSG_reg_select;
 
-       Super(old_ssp);
+       
 
        return TRUE;
 }
@@ -42,7 +40,7 @@ Input: Register(UINT8) - Register that is being written to
 Output: None
 */
 void write_psg(UINT8 reg, UINT8 val){
-       long old_ssp;
+      
        volatile UINT8 *PSG_reg_select = (volatile UINT8 *) 0xFF8800;
        volatile UINT8 *PSG_reg_write = (volatile UINT8 *) 0xFF8802;
 
@@ -50,15 +48,13 @@ void write_psg(UINT8 reg, UINT8 val){
               return;
        }
 
-        /* Enter supervisor mode, select the register
-         and write the value into it, then exit supervisor mode */
-       old_ssp = Super(0);
+        /* select the register and write the value into it*/
+      
 
        *PSG_reg_select = reg;
 
        *PSG_reg_write = val;
 
-       Super(old_ssp);
 }
 
 /* ----- Function: set_tone -----

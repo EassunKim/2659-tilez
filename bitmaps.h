@@ -14,6 +14,8 @@
 
 #define CHAR_OFFSET 8 /*due to the characters being 16x16 we need to displace them so they are in the middle of the tile*/
 
+extern const UINT16 cursor[CHAR_HEIGHT];
+
 extern const UINT32 tile_bitmaps[5][TILE_HEIGHT];   /* the index will match the tile type in tiles.h; 0 for void etc.  */
 extern const UINT16 player_bitmaps[4][CHAR_HEIGHT]; /* index matches directions in tiles.h  */
 extern const UINT16 ally_bitmaps[4][CHAR_HEIGHT];   /* same as above, but sprites for the ally */
