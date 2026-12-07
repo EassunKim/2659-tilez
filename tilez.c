@@ -231,10 +231,12 @@ static int play(void) {
 int main(void) {
     UINT8 select;
     long old_ssp = Super(0);
+    ikbd_on();
     select  = splash_screen((UINT8 *)get_video_base());
     if (select == SPLASH_PLAY) {
         play();
     } 
-    super(old_ssp);
+    ikbd_off();
+    Super(old_ssp);
     return 0;
 }
