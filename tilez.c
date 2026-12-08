@@ -177,6 +177,28 @@ static BOOL use_input(Model *model, char input) {
     return FALSE;
 }
 
+static void game_over(UINT8 *base) {
+    stop_sound();
+    clear_screen((UINT32 *)base);
+
+    plot_string(base, 190, 280, "YOU WIN!");
+    plot_string(base, 230, 280, "Press Q to Quit");
+
+    while(has_input()) {
+        get_input();
+    }
+
+    while(get_input() != K_Q) {
+    }
+
+    return;
+
+
+
+
+
+}
+
 /*----- Function: play -----
 * PURPOSE: the main game loop for tilez
 *
@@ -190,7 +212,7 @@ static int play(void) {
     BOOL quit = FALSE; /* will close the game */
     UINT32 time1, time2; /* The old/new time in the loop*/
     
-    model_load_level(&model,0);
+    model_load_level(&model,model.level_select);
     init_buffers(&buffers, &model);
 
     start_music();
@@ -212,6 +234,14 @@ static int play(void) {
 
             update_music(time2 - time1);
             time1 = time2;
+        }
+        if (model.level_complete) {
+            if (model.level_select + 1 < LEVELS) {
+                model_load_level(&model,model.level_select + 1);
+            } else {
+                game_over(buffers.front);
+                quit = TRUE;
+            }
         }
     }
     stop_sound();
