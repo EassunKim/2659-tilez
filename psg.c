@@ -19,14 +19,9 @@ BOOL read_psg(UINT8 reg, UINT8 *value){
        }
 
        /* select the register and read contents into value */
-      
-
        *PSG_reg_select = reg;
 
        *value = *PSG_reg_select;
-
-       
-
        return TRUE;
 }
 
@@ -49,10 +44,8 @@ void write_psg(UINT8 reg, UINT8 val){
        }
 
         /* select the register and write the value into it*/
-      
-
        *PSG_reg_select = reg;
-
+       
        *PSG_reg_write = val;
 
 }

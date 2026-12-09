@@ -261,9 +261,26 @@ void plot_character(UINT8 *base, int row, int col, char ch);
  */
 void plot_string(UINT8 *base, int row, int col, char *ch);
 
+/*----- Function: get_video_base -----
+ * PURPOSE: Retrieves the current frame buffer address
+ *
+ * INPUT: NONE
+ *
+ * OUTPUT: NONE
+ *
+ * NOTES: Implemented in vbl_asm.s.
+ */
 UINT16 *get_video_base(void);
 
-void set_video_base(UINT16 *);
+/*----- Function: set_video_base - PRIVATE HELPER-----
+* PURPOSE: Sets the video base address to schedule a page flip.
+*
+* INPUT: base - pointer to the new frame buffer
+*
+* OUTPUT: NONE
+*
+------------------------------------------------------------*/
+void set_video_base(UINT16 *base);
 
 #endif
  

@@ -230,12 +230,17 @@ Output: None
 */
 
 int main(){
+    long old_ssp;
     UINT8 original_mixer;
 
-    /* Silence PSG and disable tone/noise */
-    if (!read_psg(7, &original_mixer))
-        return 1;
+    old_ssp = Super(0);
 
+    /* Silence PSG and disable tone/noise */
+    if (!read_psg(7, &original_mixer)){
+        Super(old_ssp);
+        return 1;
+    }
+    
     stop_sound();
     write_psg(7, original_mixer | 0x3F);
 
@@ -252,5 +257,6 @@ int main(){
 
     print_results();
 
+    Super(old_ssp);
     return 0;
 }

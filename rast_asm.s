@@ -1,3 +1,19 @@
+;------------------------------------------------------------
+; File: rast_asm.s
+;
+; PURPOSE: Implements raster graphics routines in Motorola
+;          68000 assembly for the Atari ST 640x400
+;          monochrome display. And sets the video base address.
+;
+; Team Members: Mohamad, Ujjwal, Matthew
+; Author: Ujjwal
+;
+; The screen contains 80 bytes per row and 32000 bytes
+; in total. Coordinates are specified as (row, column).
+;------------------------------------------------------------
+
+
+
 SCREEN_WIDTH     equ     640
 SCREEN_HEIGHT     equ     400
 
@@ -13,14 +29,23 @@ BM_ROW_BYTES    equ     80
     xdef    _plot_32bit_bitmap
     xdef    _plot_character
     xdef    _plot_string
-    xdef    _set_video_base_asm
+    xdef    _set_video_base
     xref    _font
-
-_set_video_base_asm:
-        move.l  4(sp),d0
-        lsr.l   #8,d0
-        move.l  #$FF8201,a0
-        movep.w d0,0(a0)
+;----- Function: set_video_base - PRIVATE HELPER-----
+;
+; PURPOSE: Sets the video base address to schedule a page flip.
+;
+; INPUT: base - pointer to the new frame buffer
+;
+; OUTPUT: NONE
+;
+; 
+;------------------------------------------------------------
+_set_video_base:
+        move.l  4(sp),d0        
+        lsr.l   #8,d0           ; Discard low unused bytes
+        move.l  #$FF8201,a0     ; Video base high bytre
+        movep.w d0,0(a0)        ; Update registers
         rts
 
 ;----- Function: bitmap_visible - PRIVATE HELPER-----
@@ -640,22 +665,6 @@ ps_done:
     rts 
 
 
-    
-
-
-    ;------------------------------------------------------------
-; File: rast_asm.s
-;
-; PURPOSE: Implements raster graphics routines in Motorola
-;          68000 assembly for the Atari ST 640x400
-;          monochrome display.
-;
-; Team Members: Mohamad, Ujjwal, Matthew
-; Author: Mohamad
-;
-; The screen contains 80 bytes per row and 32000 bytes
-; in total. Coordinates are specified as (row, column).
-;------------------------------------------------------------
 
 
         xdef    _clear_screen

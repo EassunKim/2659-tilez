@@ -3,8 +3,6 @@
 *
 * PURPOSE: The main game module of our game TileZ
 *
-* NOTES:  This is for the checkpoint 3 submission. It will contain the main game loop and 
-*          double buffering.
 *
 * Course:  COMP 2659
 * Team Members: Matthew Kim, Ujjwal Bhandari
@@ -98,10 +96,9 @@ static void flip_buffers(ScreenBuffers *buffers){
     UINT8 *temp;
     Model *temp_snapshot;
 
-
+    /* Schedule page flip for next vertical blank*/
     set_video_base((UINT16 *)buffers->back); 
 
-    
     /*Swap the front/back buffer pointers*/
     temp = buffers->front;
     buffers->front = buffers->back;
@@ -118,10 +115,9 @@ static void flip_buffers(ScreenBuffers *buffers){
 *
 * INPUT: buffers - Screen buffer structure containing the original screen address
 *
-* OUTPUT: Restores the original fram buffer
+* OUTPUT: Restores the original frame buffer
 */
 static void restore_screen(ScreenBuffers *buffers){
-
 
     set_video_base((UINT16 *)buffers->original); 
 
@@ -161,35 +157,51 @@ static BOOL use_input(Model *model, char input) {
     }
     return FALSE;
 }
+/*----- Function: process_input -----
+* PURPOSE: Retrieves, then processes pending input.
+*
+* INPUT: model - pointer to the active game model
+*
+* OUTPUT: TRUE if user attempts to quit, otherwise it is false.
+*/
 
 static BOOL process_input(Model *model){
-    UINT16 old_sr;
+    int old_ipl;
     BOOL quit;
     char input;
 
     input = get_input();
 
-    old_sr = mask_vbl();
+    /* Mask VBL interrupts while processing input*/
+    old_ipl = set_ipl(4);
     quit = use_input(model, input);
-    restore_interrupts(old_sr);
+    set_ipl(old_ipl);
 
     return quit;
 }
-
+/*----- Function: render_frame -----
+* PURPOSE: Renders updated frame to the back buffer and schedules a flip
+*
+* INPUT: model - pointer to the active game model
+*        buffers - pointer to the screen buffers.
+*
+* OUTPUT: NONE
+*/
 static void render_frame(Model *model, ScreenBuffers *buffers){
     static Model frame_model; 
-    UINT16 old_sr;
+    int old_ipl;
 
-    old_sr = mask_vbl();
+    /*Mask VBL interruprs while copying game model*/
+    old_ipl = set_ipl(4);
     frame_model = *model;
-    restore_interrupts(old_sr);
+    set_ipl(old_ipl);
 
-    render_changes(&frame_model, buffers->back_snapshot, buffers->back); /*render changes to back buffer*/
+    /*render changes to back buffer*/
+    render_changes(&frame_model, buffers->back_snapshot, buffers->back); 
 
-    *buffers->back_snapshot = frame_model; /*Save model states and flip buffers*/
-            
+    /*Save model snapshot and schedule flip*/
+    *buffers->back_snapshot = frame_model; 
     flip_buffers(buffers);
-
     render_request = FALSE;
 }
 
@@ -206,10 +218,12 @@ static int play(void) {
     BOOL quit = FALSE; /* will close the game */
     Vector orig_vector; 
     
+    /* Initialize game state and music before installing the ISR*/
     model_load_level(&model, 0);
     init_buffers(&buffers, &model);
     start_music();
     
+    /*Install VBL ISR and save original vector*/
     vbl_set_model(&model);
     render_request = FALSE;
     orig_vector = install_vector(28, vbl_isr);
@@ -217,13 +231,13 @@ static int play(void) {
     while (quit == FALSE) {
         if (has_input()) 
             quit = process_input(&model);
-
+        /* Render when requested by the VBL*/
         if (render_request && !quit) {
             render_frame(&model, &buffers);
         }
     }
-
-    restore_screen(&buffers); /*restore original screen before exit*/
+    /* Restore original screen and interrupt vector before exit*/
+    restore_screen(&buffers); 
     install_vector(28, orig_vector);
     stop_sound();
 
