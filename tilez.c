@@ -21,6 +21,7 @@
 #include "splash.h"
 #include "splashbg.h"
 #include "raster.h"
+#include "vbl.h"
 
 /*Screen buffer size amd memory alignment*/
 #define SCREEN_SIZE 32000
@@ -81,19 +82,6 @@ static void init_buffers(ScreenBuffers *buffers, const Model *model){
 }
 
 
-/*----- Function: get_time -----
-* PURPOSE: Retrieves the current time from the system timer
-*
-* INPUT: None
-*
-* OUTPUT: The current time value
-*/
-static UINT32 get_time(void) {
-    long* timer_add = (long *)0x462;
-    long time_val = *(long *)timer_add;
-
-    return time_val;
-}
 
 
 /*----- Function: flip_buffers-----
@@ -107,18 +95,13 @@ static UINT32 get_time(void) {
 * ASSUMPTIONS: Both screens initialized
 */
 static void flip_buffers(ScreenBuffers *buffers){
-    UINT32 time_before;
     UINT8 *temp;
     Model *temp_snapshot;
 
-    time_before = get_time();
 
     set_video_base((UINT16 *)buffers->back); 
 
-    /* wait for vertical blank*/
-    while (get_time() == time_before){
-    }
-
+    
     /*Swap the front/back buffer pointers*/
     temp = buffers->front;
     buffers->front = buffers->back;
@@ -139,11 +122,13 @@ static void flip_buffers(ScreenBuffers *buffers){
 */
 static void restore_screen(ScreenBuffers *buffers){
 
-    UINT32 time_before = get_time();
 
     set_video_base((UINT16 *)buffers->original); 
 
-    while (get_time() == time_before){
+    render_request = FALSE;
+
+    /*wait for vertical blank*/
+    while (render_request == FALSE){
     }
 
 }
@@ -177,6 +162,37 @@ static BOOL use_input(Model *model, char input) {
     return FALSE;
 }
 
+static BOOL process_input(Model *model){
+    UINT16 old_sr;
+    BOOL quit;
+    char input;
+
+    input = get_input();
+
+    old_sr = mask_vbl();
+    quit = use_input(model, input);
+    restore_interrupts(old_sr);
+
+    return quit;
+}
+
+static void render_frame(Model *model, ScreenBuffers *buffers){
+    static Model frame_model; 
+    UINT16 old_sr;
+
+    old_sr = mask_vbl();
+    frame_model = *model;
+    restore_interrupts(old_sr);
+
+    render_changes(&frame_model, buffers->back_snapshot, buffers->back); /*render changes to back buffer*/
+
+    *buffers->back_snapshot = frame_model; /*Save model states and flip buffers*/
+            
+    flip_buffers(buffers);
+
+    render_request = FALSE;
+}
+
 /*----- Function: play -----
 * PURPOSE: the main game loop for tilez
 *
@@ -188,34 +204,29 @@ static int play(void) {
     static Model model;
     static ScreenBuffers buffers;
     BOOL quit = FALSE; /* will close the game */
-    UINT32 time1, time2; /* The old/new time in the loop*/
+    Vector orig_vector; 
     
-    model_load_level(&model,0);
+    model_load_level(&model, 0);
     init_buffers(&buffers, &model);
-
     start_music();
     
-    time1 = get_time();
+    vbl_set_model(&model);
+    render_request = FALSE;
+    orig_vector = install_vector(28, vbl_isr);
+
     while (quit == FALSE) {
         if (has_input()) 
-            quit = use_input(&model, get_input());
-        time2 = get_time();
+            quit = process_input(&model);
 
-        if (time1 != time2) {
-            synch_req(&model);
-            synch_tick(&model);
-            cond_check(&model);
-            
-            render_changes(&model, buffers.back_snapshot, buffers.back); /*render changes to back buffer*/
-            *buffers.back_snapshot = model; /*Save model states and flip buffers*/
-            flip_buffers(&buffers);
-
-            update_music(time2 - time1);
-            time1 = time2;
+        if (render_request && !quit) {
+            render_frame(&model, &buffers);
         }
     }
-    stop_sound();
+
     restore_screen(&buffers); /*restore original screen before exit*/
+    install_vector(28, orig_vector);
+    stop_sound();
+
     return 0;
 }
 
