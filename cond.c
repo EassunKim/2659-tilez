@@ -27,6 +27,7 @@
 */
 static void apply_slip(Model *model, Player *who, const Player *other, BOOL moved) {
     if (moved && model_tile_at(model, who->x, who->y) == T_SLIP) {
+        play_slip();
         model_slip(model, who,other);
     }
 }
@@ -56,8 +57,10 @@ static BOOL check_fire(Model *model) {
  OUTPUT: None
 */
 static void check_goal(Model *model) {
-    if (model_tile_at(model, model->ally.x, model->ally.y) == T_GOAL)
+    if (model_tile_at(model, model->ally.x, model->ally.y) == T_GOAL){
+        play_win();
         model->level_complete = TRUE;
+    }
 }
 
 void cond_after_move(Model *model, BOOL player_moved, BOOL ally_moved) {

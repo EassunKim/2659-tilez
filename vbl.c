@@ -2,8 +2,8 @@
 * File: vbl.c
 *
 * PURPOSE: Handles vertical blank interrupts to organize game events, music, 
-           and render requests. Gives functionality in installing and restoring 
-           interrupt vectors.
+*           and render requests. Gives functionality in installing and restoring 
+*          interrupt vectors.
 *
 *
 * Course:  COMP 2659

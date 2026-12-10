@@ -11,7 +11,7 @@
 *
 * Course:  COMP 2659
 * Team Members: Matthew Kim, Ujjwal Bhandari
-* Author: Matthew Kim
+* Author: Matthew Kim, Ujjwal Bhandari
 *------------------------------------------------------------*/
 
 /*----- Function: play_move -----
@@ -33,4 +33,32 @@ void play_move(void);
 */
 void play_fire(void);
 
+/*----- Function: play_slip -----
+* PURPOSE: Uses channel C to play the sound effect for colliding with a slip tile.
+           Uses Noise instead of tone.
+*
+* INPUT: none
+*
+* OUTPUT: none
+*/
+void play_slip(void);
+
+/*----- Function: play_win -----
+* PURPOSE: Uses channel C to play the sound effect for winning
+*
+* INPUT: none
+*
+* OUTPUT: none
+*/
+void play_win(void);
+
+/*----- Function: play_turn -----
+* PURPOSE: Uses channel C to play the sound effect for turning
+*          Uses noise instead of tone
+*
+* INPUT: none
+*
+* OUTPUT: none
+*/
+void play_turn();
 #endif

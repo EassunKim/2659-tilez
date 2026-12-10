@@ -20,6 +20,7 @@
 #include "splashbg.h"
 #include "raster.h"
 #include "vbl.h"
+#include "effects.h"
 
 /*Screen buffer size amd memory alignment*/
 #define SCREEN_SIZE 32000
@@ -212,6 +213,8 @@ static void game_over(UINT8 *base) {
     plot_string(base, 190, 280, "YOU WIN!");
     plot_string(base, 230, 280, "Press Q to Quit");
 
+    play_win();
+
     while(has_input()) {
         get_input();
     }
@@ -234,18 +237,21 @@ static int play(void) {
     int old_ipl;
     static Model model;
     static ScreenBuffers buffers;
-    BOOL quit = FALSE; /* will close the game */
+    BOOL quit = FALSE; 
     Vector orig_vector; 
     BOOL won = FALSE;
     
     model_load_level(&model,model.level_select);
-    init_buffers(&buffers, &model);
     start_music();
-    
+    old_ipl = set_ipl(4);
+
     /*Install VBL ISR and save original vector*/
     vbl_set_model(&model);
     render_request = FALSE;
     orig_vector = install_vector(28, vbl_isr);
+
+    init_buffers(&buffers, &model);
+    set_ipl(old_ipl);
 
     while (quit == FALSE) {
         if (has_input()) 
