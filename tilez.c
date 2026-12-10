@@ -257,7 +257,7 @@ static BOOL play_helper(Model *model, ScreenBuffers*buffers) {
         }
         if (!quit) {
             old_ipl = set_ipl(4);
-
+            /* check level completeness, and if last level has been completed */
             if (model->level_complete) {
                 if (model->level_select + 1 < LEVELS) {
                     model_load_level(model, model->level_select + 1);
