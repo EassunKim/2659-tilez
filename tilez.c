@@ -205,6 +205,24 @@ static void render_frame(Model *model, ScreenBuffers *buffers){
     render_request = FALSE;
 }
 
+static void game_over(UINT8 *base) {
+    stop_sound();
+    clear_screen((UINT32 *)base);
+
+    plot_string(base, 190, 280, "YOU WIN!");
+    plot_string(base, 230, 280, "Press Q to Quit");
+
+    while(has_input()) {
+        get_input();
+    }
+
+    while(get_input() != K_Q) {
+    }
+
+    return;
+
+}
+
 /*----- Function: play -----
 * PURPOSE: the main game loop for tilez
 *
@@ -213,13 +231,14 @@ static void render_frame(Model *model, ScreenBuffers *buffers){
 * OUTPUT: returns 0 after the loop
 */
 static int play(void) {
+    int old_ipl;
     static Model model;
     static ScreenBuffers buffers;
     BOOL quit = FALSE; /* will close the game */
     Vector orig_vector; 
+    BOOL won = FALSE;
     
-    /* Initialize game state and music before installing the ISR*/
-    model_load_level(&model, 0);
+    model_load_level(&model,model.level_select);
     init_buffers(&buffers, &model);
     start_music();
     
@@ -235,12 +254,28 @@ static int play(void) {
         if (render_request && !quit) {
             render_frame(&model, &buffers);
         }
+        if (!quit) {
+            old_ipl = set_ipl(4);
+
+            if (model.level_complete) {
+                if (model.level_select + 1 < LEVELS) {
+                    model_load_level(&model, model.level_select + 1);
+                } else {
+                    won = TRUE;
+                    quit = TRUE;
+                }
+            }
+            set_ipl(old_ipl);
+        }
     }
     /* Restore original screen and interrupt vector before exit*/
     restore_screen(&buffers); 
     install_vector(28, orig_vector);
     stop_sound();
 
+    if (won){
+        game_over(buffers.original);
+    }
     return 0;
 }
 
