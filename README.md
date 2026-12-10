@@ -19,7 +19,7 @@ VBL interrupt handler responsible for updating music, processing synchronous and
 Implemented get_video_base and set_video_base to replace previously used TOS system calls.
 
 #### `tilez.c` - modified by ujjwal
-Refactored the main game loop and double buffering to work with the custom VBL ISR. Implemented critical sections to protect critical sections.
+Refactored the main game loop and double buffering to work with the custom VBL ISR. Implemented critical sections to protect shared resources. 
 #### `effects.c` / `effects.h`  - modified by ujjwal
 Added additional sound effects for slips, winning, and changing direction.  
 
