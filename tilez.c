@@ -3,8 +3,6 @@
 *
 * PURPOSE: The main game module of our game TileZ
 *
-* NOTES:  This is for the checkpoint 3 submission. It will contain the main game loop and 
-*          double buffering.
 *
 * Course:  COMP 2659
 * Team Members: Matthew Kim, Ujjwal Bhandari
@@ -21,6 +19,8 @@
 #include "splash.h"
 #include "splashbg.h"
 #include "raster.h"
+#include "vbl.h"
+#include "effects.h"
 
 /*Screen buffer size amd memory alignment*/
 #define SCREEN_SIZE 32000
@@ -81,19 +81,6 @@ static void init_buffers(ScreenBuffers *buffers, const Model *model){
 }
 
 
-/*----- Function: get_time -----
-* PURPOSE: Retrieves the current time from the system timer
-*
-* INPUT: None
-*
-* OUTPUT: The current time value
-*/
-static UINT32 get_time(void) {
-    long* timer_add = (long *)0x462;
-    long time_val = *(long *)timer_add;
-
-    return time_val;
-}
 
 
 /*----- Function: flip_buffers-----
@@ -107,17 +94,11 @@ static UINT32 get_time(void) {
 * ASSUMPTIONS: Both screens initialized
 */
 static void flip_buffers(ScreenBuffers *buffers){
-    UINT32 time_before;
     UINT8 *temp;
     Model *temp_snapshot;
 
-    time_before = get_time();
-
+    /* Schedule page flip for next vertical blank*/
     set_video_base((UINT16 *)buffers->back); 
-
-    /* wait for vertical blank*/
-    while (get_time() == time_before){
-    }
 
     /*Swap the front/back buffer pointers*/
     temp = buffers->front;
@@ -135,15 +116,16 @@ static void flip_buffers(ScreenBuffers *buffers){
 *
 * INPUT: buffers - Screen buffer structure containing the original screen address
 *
-* OUTPUT: Restores the original fram buffer
+* OUTPUT: Restores the original frame buffer
 */
 static void restore_screen(ScreenBuffers *buffers){
 
-    UINT32 time_before = get_time();
-
     set_video_base((UINT16 *)buffers->original); 
 
-    while (get_time() == time_before){
+    render_request = FALSE;
+
+    /*wait for vertical blank*/
+    while (render_request == FALSE){
     }
 
 }
@@ -176,6 +158,81 @@ static BOOL use_input(Model *model, char input) {
     }
     return FALSE;
 }
+/*----- Function: process_input -----
+* PURPOSE: Retrieves, then processes pending input.
+*
+* INPUT: model - pointer to the active game model
+*
+* OUTPUT: TRUE if user attempts to quit, otherwise it is false.
+*/
+
+static BOOL process_input(Model *model){
+    int old_ipl;
+    BOOL quit;
+    char input;
+
+    input = get_input();
+
+    /* Mask VBL interrupts while processing input*/
+    old_ipl = set_ipl(4);
+    quit = use_input(model, input);
+    set_ipl(old_ipl);
+
+    return quit;
+}
+/*----- Function: render_frame -----
+* PURPOSE: Renders updated frame to the back buffer and schedules a flip
+*
+* INPUT: model - pointer to the active game model
+*        buffers - pointer to the screen buffers.
+*
+* OUTPUT: NONE
+*/
+static void render_frame(Model *model, ScreenBuffers *buffers){
+    static Model frame_model; 
+    int old_ipl;
+
+    /*Mask VBL interruprs while copying game model*/
+    old_ipl = set_ipl(4);
+    frame_model = *model;
+    set_ipl(old_ipl);
+
+    /*render changes to back buffer*/
+    render_changes(&frame_model, buffers->back_snapshot, buffers->back); 
+
+    /*Save model snapshot and schedule flip*/
+    *buffers->back_snapshot = frame_model; 
+    flip_buffers(buffers);
+    render_request = FALSE;
+}
+
+/*----- Function: game_over-----
+* PURPOSE:Ends the game by printing a "you win" screen and stopping music
+*          
+*
+* INPUT:   base - the screen buffer to clear
+*
+* OUTPUT: none
+*/
+static void game_over(UINT8 *base) {
+    stop_sound();
+    clear_screen((UINT32 *)base);
+
+    plot_string(base, 190, 280, "YOU WIN!");
+    plot_string(base, 230, 280, "Press Q to Quit");
+
+    play_win();
+
+    while(has_input()) {
+        get_input();
+    }
+
+    while(get_input() != K_Q) {
+    }
+
+    return;
+
+}
 
 /*----- Function: play -----
 * PURPOSE: the main game loop for tilez
@@ -185,37 +242,54 @@ static BOOL use_input(Model *model, char input) {
 * OUTPUT: returns 0 after the loop
 */
 static int play(void) {
+    int old_ipl;
     static Model model;
     static ScreenBuffers buffers;
-    BOOL quit = FALSE; /* will close the game */
-    UINT32 time1, time2; /* The old/new time in the loop*/
+    BOOL quit = FALSE; 
+    Vector orig_vector; 
+    BOOL won = FALSE;
     
-    model_load_level(&model,0);
-    init_buffers(&buffers, &model);
-
+    model_load_level(&model,model.level_select);
     start_music();
-    
-    time1 = get_time();
+    old_ipl = set_ipl(4);
+
+    /*Install VBL ISR and save original vector*/
+    vbl_set_model(&model);
+    render_request = FALSE;
+    orig_vector = install_vector(28, vbl_isr);
+
+    init_buffers(&buffers, &model);
+    set_ipl(old_ipl);
+
     while (quit == FALSE) {
         if (has_input()) 
-            quit = use_input(&model, get_input());
-        time2 = get_time();
+            quit = process_input(&model);
+        /* Render when requested by the VBL*/
+        if (render_request && !quit) {
+            render_frame(&model, &buffers);
+        }
+        if (!quit) {
+            old_ipl = set_ipl(4);
 
-        if (time1 != time2) {
-            synch_req(&model);
-            synch_tick(&model);
-            cond_check(&model);
-            
-            render_changes(&model, buffers.back_snapshot, buffers.back); /*render changes to back buffer*/
-            *buffers.back_snapshot = model; /*Save model states and flip buffers*/
-            flip_buffers(&buffers);
-
-            update_music(time2 - time1);
-            time1 = time2;
+            if (model.level_complete) {
+                if (model.level_select + 1 < LEVELS) {
+                    model_load_level(&model, model.level_select + 1);
+                } else {
+                    won = TRUE;
+                    quit = TRUE;
+                }
+            }
+            set_ipl(old_ipl);
         }
     }
+    /* Restore original screen and interrupt vector before exit*/
+    restore_screen(&buffers); 
+    install_vector(28, orig_vector);
     stop_sound();
-    restore_screen(&buffers); /*restore original screen before exit*/
+
+    if (won){
+        game_over(buffers.original);
+    }
     return 0;
 }
 

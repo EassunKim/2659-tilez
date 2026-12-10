@@ -177,7 +177,10 @@ int main(void)
 
 {
     Model model;
-    UINT8 *base = (UINT8 *)get_video_base();
+    UINT8 *base;
+
+    long old_ssp = Super(0);
+    base = (UINT8 *)get_video_base();
 
     printf("\033f");
 
@@ -193,6 +196,7 @@ int main(void)
     printf("%d passed, %d failed\n", passed, failed);
 
     Cnecin();
+    Super(old_ssp);
     return 0;
 }
 

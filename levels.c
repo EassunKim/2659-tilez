@@ -15,29 +15,92 @@
 #include <stddef.h>
 #include "levels.h"
 
-/*level 0 - the testing stage*/
 
-static const wallInfo level0_walls[] = { {3,5, EAST}, {3,4, SOUTH}, {5,3, WEST} };
 
+/*level 1: Maze path finding */
+static const wallInfo level0_walls[] = { {1,3, SOUTH}, {2,3, NORTH}, {2,3, SOUTH}, {3,3, NORTH}, {3,3, SOUTH}, {4,3, NORTH}, {5,3, NORTH}, {5,3, WEST}, {6,3, NORTH}, {6,3, EAST}, {6,3, WEST}, {5,4, SOUTH}, {5,4, WEST}, {6,4, SOUTH}, {6,4, WEST}, {7,4, NORTH}, {7,4, EAST}, {7,4, SOUTH}, {1,5, NORTH}, {1,5, EAST}, {3,5, NORTH}, {3,5, WEST}, {4,5, NORTH}, {4,5, SOUTH}, {5,5, SOUTH}, {6,5, EAST}, {6,5, SOUTH}, {1,6, EAST}, {3,6, EAST}, {3,6, WEST}, {7,6, EAST}, {8,6, NORTH}, {8,6, SOUTH}, {1,7, EAST}, {3,7, EAST}, {3,7, SOUTH}, {3,7, WEST}, {5,7, NORTH}, {5,7, SOUTH}, {5,7, WEST}, {6,7, NORTH}, {6,7, EAST}, {6,7, SOUTH}, {7,7, SOUTH} };
+
+/* level 2: Desync teach */
+static const wallInfo level1_walls[] = { {2,2, EAST}, {4,2, WEST}, {5,2, EAST}, {7,2, WEST}, {2,3, EAST}, {4,3, WEST}, {5,3, EAST}, {7,3, WEST}, {4,4, WEST}, {5,4, EAST}, {7,4, NORTH}, {7,4, SOUTH}, {2,5, EAST}, {4,5, WEST}, {5,5, EAST}, {7,5, WEST}, {3,6, NORTH}, {5,6, EAST}, {7,6, WEST} };
+
+/*level 3: The bridge */
+/* No walls */
+
+/* level 4: GG!*/
+/* No walls */
 
 static const Level levels[LEVELS] = {
     {
         {
             "          ",
-            "  ......  ",
-            "  .F....  ",
-            "  ......  ",
-            "  ....SS  ",
-            "  ..SGF",
-            "",
-            "",
-            "",
-            ""
+            "          ",
+            " G....... ",
+            " .....F.. ",
+            " F....... ",
+            " ........ ",
+            " ........ ",
+            " ........ ",
+            " ........ ",
+            "          "
         },
         level0_walls,
-        3,
-        {3, 3, NORTH}, /*player spawn*/
-        {4, 3, NORTH}  /*ally spawn*/
+        44,
+        {6, 4, NORTH}, /*player spawn*/
+        {1, 8, NORTH}  /*ally spawn*/
+    },
+    {
+        {
+            "          ",
+            "          ",
+            "  ......  ",
+            "  ......  ",
+            "  F....G  ",
+            "  ......  ",
+            "  ......  ",
+            "          ",
+            "          ",
+            "          "
+        },
+        level1_walls,
+        19,
+        {3, 4, EAST}, /*player spawn*/
+        {6, 4, WEST}  /*ally spawn*/
+    },
+        {
+        {
+            "          ",
+            "          ",
+            " ........ ",
+            " .      . ",
+            " .      . ",
+            " S...G..S ",
+            " .      . ",
+            " .      . ",
+            " FFFFFFFF ",
+            "          "
+        },
+        NULL,
+        0,
+        {7, 5, EAST}, /*player spawn*/
+        {1, 2, EAST}  /*ally spawn*/
+    },
+        {
+        {
+            "          ",
+            "          ",
+            "          ",
+            " ... ... .",
+            " .   .   .",
+            " . . . G  ",
+            " ... ... .",
+            "          ",
+            "          ",
+            "          "
+        },
+        NULL,
+        0,
+        {1, 3, EAST}, /*player spawn*/
+        {7, 3, WEST}  /*ally spawn*/
     }
 };
 

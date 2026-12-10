@@ -26,6 +26,7 @@ void asynch_rotate_left(Model *model) {
         return;
 
     model->input = REQ_LEFT;
+    play_turn();
 }
 
 void asynch_rotate_right(Model *model) {
@@ -33,6 +34,7 @@ void asynch_rotate_right(Model *model) {
         return;
 
     model->input = REQ_RIGHT;
+    play_turn();
 }
 
 void asynch_turn_around(Model *model) {
@@ -40,4 +42,5 @@ void asynch_turn_around(Model *model) {
         return;
 
     model->input = REQ_BACK;
+    play_turn();
 }

@@ -19,7 +19,7 @@
 #include "tile.h"
 #include "player.h"
 
-#define LEVELS 1
+#define LEVELS 4
 #define GRID_WIDTH  10
 #define GRID_HEIGHT 10
 
