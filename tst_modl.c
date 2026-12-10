@@ -3,6 +3,7 @@
 #include "events.h"
 #include "asynch.h"
 #include "synch.h"
+#include <osbind.h> 
 
 static int passed = 0;
 static int failed = 0;

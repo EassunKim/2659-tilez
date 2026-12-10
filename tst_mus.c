@@ -22,9 +22,7 @@
 */
 static UINT32 get_time(void) {
     long *timer_add = (long *)0x462;
-    long old_sp = Super(0);
     long time_val = *timer_add;
-    Super(old_sp);
     return time_val;
 }
 
