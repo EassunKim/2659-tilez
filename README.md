@@ -9,6 +9,24 @@
 ## How to Play / Test
 All files can be made via our MakeFile. Running `make all` will make all our testers (tst_*.tos) and the main game (tilez.tos) that can be run through gulam or the STEEM desktop. To make specific files please see documentation at the top of MAKEFILE
 
+## Checkpoint 5 - December 9
+### Files Completed
+
+#### `vbl.h` / `vbl.c` / `vbl_asm.s` - written by Ujjwal
+VBL interrupt handler responsible for updating music, processing synchronous and conditional game events, and requesting frame rendering. Includes interrupt vector install and priority masking.
+
+#### `raster.h` / `raster.c` / `rast_asm.s` - modified by Ujjwal
+Implemented get_video_base and set_video_base to replace previously used TOS system calls.
+
+#### `tilez.c` - modified by ujjwal
+Refactored the main game loop and double buffering to work with the custom VBL ISR. Implemented critical sections to protect shared resources. 
+#### `effects.c` / `effects.h`  - modified by ujjwal
+Added additional sound effects for slips, winning, and changing direction.  
+
+#### `asynch.c` / `cond.c`  - modified by ujjwal
+Integrated the new sound effects into events.
+
+
 ## Checkpoint 4 - November 25 (use of class allotted 2 day extension)
 
 ### Files Completed
