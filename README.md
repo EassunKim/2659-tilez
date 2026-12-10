@@ -7,10 +7,31 @@
 - Ujjwal Bhandari
 
 ## How to Play / Test
-All files can be made via our MakeFile. Running `make all` will make all our testers (tst_*.tos) and the main game (tilez.tos) that can be run through gulam or the STEEM desktop. To make specific files please see documentation at the top of MAKEFILE
+As of Checkpoint 5 the final .o and .tos files for our game are in the zip. To play the game simply run `tilez.tos` or to test run our various `*_tst.tos` files.
+All files can be rebuilt via our MAKEFILE. See that file for specifics or run `make all` after deleting all existing .tos and .o files.
 
 ## Checkpoint 5 - December 9
 ### Files Completed
+
+#### `ikbd.s/.c` / `input.h` - Written by Matthew
+- Rebuilt the existing TOS ikbd isr. A state machine was used to separate the 3 byte mouse packets.
+- MIDI Interrupts are disabled while keyboard interrupts are read
+
+#### `splash.c` - Written by Matthew
+The mouse driven splash screen was added. I chose to draw the cursor with xor so it shows on the screen above our splash screen art
+- Uses our player north sprite as the cursor. With the arrow removed.
+- Mouse buttons are detected and location of cursor is checked to see if play or quit are selected
+- The pointer is erased during gameplay as desired
+
+#### `levels.c` changes - Written by Matthew
+Added 4 levels and finally deleted the tester level. 
+**NOTE** This did break our tst_level since the tester worked by moving through the level original level, interacting with various tiles, and checking to make sure the model was updated correctly. Due to time constraint the failing tester is unchanged
+
+#### `*_tst.c` changes - Written by Matthew
+Due to the super changes noted below, we had to change the way certain calls were made in the tester files. This involved wrapping in Super calls like we did in main
+
+#### `music.c` changes - Written by Matthew
+A new main theme was added and update music was changed to count rests and set volume to zero during it.
 
 #### `vbl.h` / `vbl.c` / `vbl_asm.s` - written by Ujjwal
 VBL interrupt handler responsible for updating music, processing synchronous and conditional game events, and requesting frame rendering. Includes interrupt vector install and priority masking.
@@ -18,14 +39,22 @@ VBL interrupt handler responsible for updating music, processing synchronous and
 #### `raster.h` / `raster.c` / `rast_asm.s` - modified by Ujjwal
 Implemented get_video_base and set_video_base to replace previously used TOS system calls.
 
-#### `tilez.c` - modified by ujjwal
-Refactored the main game loop and double buffering to work with the custom VBL ISR. Implemented critical sections to protect shared resources. 
+#### `tilez.c` - modified by Ujjwal and Matthew
+- Refactored the main game loop and double buffering to work with the custom VBL ISR. Implemented critical sections to protect shared resources.
+- Split play into play and play_helper to accommodate the 25-30 line max detailed in the checkpoint writeups
+- We had to change how Super was called to help with our new VBL and IKBD calls. The main was changed to run our game in Super by entering Super at the beginning of main and exiting before quitting the game. All other Super calls were removed/altered to accomodate.
+
 #### `effects.c` / `effects.h`  - modified by ujjwal
 Added additional sound effects for slips, winning, and changing direction.  
 
 #### `asynch.c` / `cond.c`  - modified by ujjwal
 Integrated the new sound effects into events.
 
+### Known issues for final submission
+- `music.c` - For the channel issue mentioned in Checkpoint 4 below I (Matthew) assumed that STEEM's keyboard click was playing on channel A. I did also disable it in the emulator's settings but I also moved the main theme to channel B
+- Testers still use original system calls. Checkpoint 5's main game functions were the only ones updated with our custom system calls.
+
+---
 
 ## Checkpoint 4 - November 25 (use of class allotted 2 day extension)
 
@@ -85,6 +114,8 @@ Did a comment check over/fix
 - There is currently only one level but the system is in place to add more.
 - music.c works by taking over channel A of the psg and playing notes for set duration. The key click sound on Steem was interfering with this. For this checkpoint we chose, after confirming with our professor, that disabling the sound tick all together was the simplest solution.
 
+---
+
 ## Checkpoint 3 - November 10
 
 Our game is now in a playable state. The WASD commands work to move the character and the screen is updated on tick as intended. At this point we have 'level 0' in the game as a way of testing out every tile type and movement. Proper puzzle levels will be added as we go through and the main game loop already loops through the levels, though there is only one at the moment.
@@ -106,11 +137,12 @@ tilez.c
 ### Matthew Kim (Tilez.c, input.c/h)
 
 | File | Description |
-
 | --------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `Tiles.c` | Implemented the main game loop, as well as timing functions to make input module work|
 | `input.c/h` | Created the input module. Will take in an input, save it to the model and update the screen based on it on the next tick |
 | Other Fixes | Changed renderer to use new bitmaps in bitmaps.c to replace placeholders from checkpoint2 |
+
+---
 
 ## Checkpoint 2 - October 19
 
