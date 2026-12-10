@@ -233,6 +233,44 @@ static void game_over(UINT8 *base) {
     return;
 
 }
+/*----- Function: play_helper -----
+* PURPOSE: helper function for play to comply with 30 line limit. This is the input handlgin part of the 
+           loop that will handle input, renders based on the VBL and loads the next level when one is com-
+           plete. 
+*
+* INPUT: model - the game model already loaded by main
+         buffers - the screen buffers already loaded by main.
+*
+* OUTPUT: BOOL - TRUE if every level was completed
+*/
+static BOOL play_helper(Model *model, ScreenBuffers*buffers) {
+    int old_ipl;
+    BOOL quit = FALSE; 
+    BOOL won = FALSE;
+
+    while (quit == FALSE) {
+        if (has_input()) 
+            quit = process_input(model);
+        /* Render when requested by the VBL*/
+        if (render_request && !quit) {
+            render_frame(model, buffers);
+        }
+        if (!quit) {
+            old_ipl = set_ipl(4);
+
+            if (model->level_complete) {
+                if (model->level_select + 1 < LEVELS) {
+                    model_load_level(model, model->level_select + 1);
+                } else {
+                    won = TRUE;
+                    quit = TRUE;
+                }
+            }
+            set_ipl(old_ipl);
+        }
+    }
+    return won;
+}
 
 /*----- Function: play -----
 * PURPOSE: the main game loop for tilez
@@ -245,43 +283,22 @@ static int play(void) {
     int old_ipl;
     static Model model;
     static ScreenBuffers buffers;
-    BOOL quit = FALSE; 
-    Vector orig_vector; 
-    BOOL won = FALSE;
-    
-    model_load_level(&model,model.level_select);
+    Vector orig_vector;
+    BOOL won;
+
+    model_load_level(&model, 0);
     start_music();
     old_ipl = set_ipl(4);
-
-    /*Install VBL ISR and save original vector*/
     vbl_set_model(&model);
+
     render_request = FALSE;
     orig_vector = install_vector(28, vbl_isr);
 
     init_buffers(&buffers, &model);
     set_ipl(old_ipl);
 
-    while (quit == FALSE) {
-        if (has_input()) 
-            quit = process_input(&model);
-        /* Render when requested by the VBL*/
-        if (render_request && !quit) {
-            render_frame(&model, &buffers);
-        }
-        if (!quit) {
-            old_ipl = set_ipl(4);
+    won = play_helper(&model, &buffers);
 
-            if (model.level_complete) {
-                if (model.level_select + 1 < LEVELS) {
-                    model_load_level(&model, model.level_select + 1);
-                } else {
-                    won = TRUE;
-                    quit = TRUE;
-                }
-            }
-            set_ipl(old_ipl);
-        }
-    }
     /* Restore original screen and interrupt vector before exit*/
     restore_screen(&buffers); 
     install_vector(28, orig_vector);
