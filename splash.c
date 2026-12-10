@@ -135,21 +135,20 @@ UINT8 splash_screen(UINT8 *base) {
         /* actions on click*/
         if ((cur_mb & MOUSE_LEFT) && !(old_mb & MOUSE_LEFT)) {
             if (on_button(PLAY_COL, oldx, oldy)) {
-                select = 1 - select;
-                draw_menu(base,select);
+                select = SPLASH_PLAY;
                 draw_pointer(base, oldx, oldy);
                 old_mb = cur_mb;
                 return select;
             }
             if (on_button(QUIT_COL, oldx, oldy)) {
-                select = 1 - select;
-                draw_menu(base,select);
+                select = SPLASH_QUIT;
                 draw_pointer(base, oldx, oldy);
                 old_mb = cur_mb;
                 return select;
             }
-        }
 
+        }
+         old_mb = cur_mb;
         /* inputs on the home screen */
         if(has_input()) {
             key = get_input();
@@ -165,6 +164,7 @@ UINT8 splash_screen(UINT8 *base) {
                     draw_pointer(base, oldx, oldy);
                     break;
                 case K_ENTER:
+                    draw_pointer(base, oldx, oldy);
                     return select;
             }
         }

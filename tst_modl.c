@@ -191,7 +191,9 @@ static void test_level0(Model *model) {
 int main(void) {
     Model model;
 
+    long old_ssp = Super(0);
     test_level0(&model);
 
     printf("\n%d passed, %d failed\n", passed, failed);
+    Super(old_ssp);
 }

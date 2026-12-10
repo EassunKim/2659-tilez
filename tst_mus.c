@@ -40,6 +40,7 @@ int main(void) {
     UINT32 time1;
     UINT32 time2;
 
+    long old_ssp = Super(0);
     Cconws("Playing music. Press any key to stop.\r\n");
 
     start_music();
@@ -55,5 +56,6 @@ int main(void) {
 
     Cnecin();
     stop_sound();
+    Super(old_ssp);
     return 0;
 }

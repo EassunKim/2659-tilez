@@ -206,6 +206,14 @@ static void render_frame(Model *model, ScreenBuffers *buffers){
     render_request = FALSE;
 }
 
+/*----- Function: game_over-----
+* PURPOSE:Ends the game by printing a "you win" screen and stopping music
+*          
+*
+* INPUT:   base - the screen buffer to clear
+*
+* OUTPUT: none
+*/
 static void game_over(UINT8 *base) {
     stop_sound();
     clear_screen((UINT32 *)base);
